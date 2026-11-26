@@ -1,0 +1,70 @@
+<div class="venue-map">
+  <!-- Térkép -->
+  <div class="map-shell venue-map-map">
+    <div
+      #mapContainer
+      class="map-shell-canvas"
+      role="region"
+      [attr.aria-label]="'map.overviewAria' | translate"
+    ></div>
+
+    @switch (status()) {
+      @case ('loading') {
+        <div class="map-shell-status" aria-live="polite">{{ 'map.loading' | translate }}</div>
+      }
+      @case ('error') {
+        <div class="map-shell-status" role="status">
+          {{ 'map.error' | translate }} {{ 'map.errorList' | translate }}
+        </div>
+      }
+    }
+  </div>
+
+  <!-- Pályalista: a térkép akadálymentes alternatívája, és hover közben a párja -->
+  <aside class="venue-map-list" [attr.aria-label]="'map.listAria' | translate">
+    <header class="venue-map-list-head">
+      <span class="eyebrow">{{ 'map.listEyebrow' | translate }}</span>
+      <span class="venue-map-count mono">{{
+        'map.venueCount' | translate: { count: venues().length }
+      }}</span>
+    </header>
+
+    <ul class="venue-list">
+      @for (venue of venues(); track venue.id) {
+        <li>
+          <a
+            class="venue-list-item"
+            [class.is-active]="activeId() === venue.id"
+            [href]="hrefFor(venue)"
+            (click)="onLegendClick($event, venue)"
+            (mouseenter)="onLegendEnter(venue)"
+            (mouseleave)="onLegendLeave()"
+            (focus)="onLegendEnter(venue)"
+            (blur)="onLegendLeave()"
+          >
+            <span class="venue-list-dot" aria-hidden="true"></span>
+            <span class="venue-list-text">
+              <span class="venue-list-city">{{ venue.city }}</span>
+              <span class="venue-list-venue">{{ venue.venue }}</span>
+            </span>
+            <span class="pill" [class.pill-accent]="venue.indoor">{{
+              fieldType(venue) | translate
+            }}</span>
+            <svg
+              class="venue-list-arrow"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </a>
+        </li>
+      }
+    </ul>
+  </aside>
+</div>

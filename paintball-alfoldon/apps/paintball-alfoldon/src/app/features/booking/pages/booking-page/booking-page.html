@@ -1,0 +1,70 @@
+<section class="page-header page-header-center">
+  <div class="container">
+    <span class="eyebrow">{{ 'booking.eyebrow' | translate }}</span>
+    <h1 class="page-header-title">{{ 'booking.title' | translate }}</h1>
+    <p class="page-header-lead lead">
+      {{ 'booking.lead' | translate }}
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container booking">
+    <div class="notice" role="note">
+      <svg
+        class="notice-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 8v4M12 16h.01" />
+      </svg>
+      <p>
+        <strong>{{ 'booking.noticeImportant' | translate }}</strong>
+        {{ 'booking.noticeBefore' | translate }}
+        <strong>{{ 'booking.noticeStrong' | translate }}</strong
+        >{{ 'booking.noticeAfter' | translate }}
+      </p>
+    </div>
+
+    <!-- A varázsló az API-val beszél, ezért csak böngészőben fut, az előre renderelt oldalon a helyőrző látszik. -->
+    @defer (on idle) {
+      <app-booking-wizard />
+    } @placeholder {
+      <div class="card booking-placeholder" aria-busy="true">
+        {{ 'booking.formLoading' | translate }}
+      </div>
+    }
+
+    <h2 class="booking-alt">{{ 'booking.altTitle' | translate }}</h2>
+
+    <div class="channels">
+      <article class="card channel">
+        <span class="eyebrow">{{ 'phoneChannel.eyebrow' | translate }}</span>
+        <h2 class="channel-value">{{ phone }}</h2>
+        <p>{{ 'phoneChannel.hours' | translate }}</p>
+        <a [href]="phoneHref" class="btn btn-primary btn-lg btn-block">{{
+          'phoneChannel.action' | translate
+        }}</a>
+      </article>
+
+      <article class="card channel">
+        <span class="eyebrow">{{ 'emailChannel.eyebrow' | translate }}</span>
+        <h2 class="channel-value">{{ email }}</h2>
+        <p>{{ 'emailChannel.text' | translate }}</p>
+        <a [href]="emailHref" class="btn btn-secondary btn-lg btn-block">{{
+          'emailChannel.action' | translate
+        }}</a>
+      </article>
+    </div>
+
+    <p class="booking-hint">
+      {{ 'booking.altHint' | translate }}
+    </p>
+  </div>
+</section>

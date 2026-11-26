@@ -1,0 +1,151 @@
+<header class="page-head">
+  <div>
+    <h1>Naptáram</h1>
+    <p class="muted">
+      {{ title() }} ·
+      {{ loading() ? 'Betöltés…' : monthGames().length + ' játék ebben a hónapban' }}
+    </p>
+  </div>
+</header>
+
+<div class="toolbar card">
+  <div class="group">
+    <button class="btn btn-ghost" type="button" aria-label="Előző hónap" (click)="go(-1)">‹</button>
+    <button class="btn btn-ghost" type="button" (click)="goToday()">Ma</button>
+    <button class="btn btn-ghost" type="button" aria-label="Következő hónap" (click)="go(1)">
+      ›
+    </button>
+  </div>
+  <div class="legend muted">
+    <span><i class="dot game"></i>Játék</span>
+    <span><i class="dot away"></i>Nem érek rá</span>
+  </div>
+</div>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+<div class="content">
+  <section class="card month" aria-label="Havi naptár">
+    <div class="grid">
+      @for (w of weekdays; track w) {
+        <span class="dow muted">{{ w }}</span>
+      }
+      @for (cell of cells(); track cell.date) {
+        <button
+          class="cell"
+          type="button"
+          [class.out]="!cell.inMonth"
+          [class.today]="cell.isToday"
+          [class.past]="cell.isPast"
+          [class.away]="!!cell.absence"
+          [class.selected]="cell.date === selected()"
+          [attr.aria-pressed]="cell.date === selected()"
+          [attr.aria-label]="
+            longDay(cell.date) +
+            (cell.games.length ? ', ' + cell.games.length + ' játék' : '') +
+            (cell.absence ? ', nem érsz rá' : '')
+          "
+          (click)="select(cell)"
+        >
+          <span class="num">{{ cell.day }}</span>
+          @for (g of cell.games; track g.bookingId) {
+            <span class="chip" [class.pending]="g.status === 'PENDING'">
+              <span class="mono">{{ hm(g.startTime) }}</span> {{ g.venueCity }}
+            </span>
+          }
+          @if (cell.absence && !cell.games.length) {
+            <span class="away-label">Nem érek rá</span>
+          }
+        </button>
+      }
+    </div>
+  </section>
+
+  <aside class="card detail" aria-live="polite">
+    <h2>{{ fullDate(selected()) }}</h2>
+
+    @for (g of day().games; track g.bookingId) {
+      <article class="game">
+        <div class="game-head">
+          <strong>{{ g.venueName }}</strong>
+          @if (g.status === 'PENDING') {
+            <app-status-badge label="Még nem végleges" tone="warn" />
+          }
+        </div>
+        <p class="muted">{{ g.venueAddress }}</p>
+        <dl>
+          <dt>Indulás</dt>
+          <dd>
+            @if (g.departAt) {
+              <span class="mono">{{ hm(g.departAt) }}</span>
+              {{ g.departFrom ? '(' + g.departFrom + ')' : '(bázis)' }}
+            } @else {
+              ugyanott maradsz
+            }
+          </dd>
+          <dt>Játék</dt>
+          <dd class="mono">{{ hm(g.startTime) }}–{{ hm(g.endTime) }}</dd>
+          <dt>Vissza</dt>
+          <dd>
+            @if (g.backAt) {
+              kb. <span class="mono">{{ hm(g.backAt) }}</span>
+            } @else {
+              utána jön a következő játék
+            }
+          </dd>
+          <dt>Létszám</dt>
+          <dd>{{ g.headcount }} fő</dd>
+          <dt>Autó</dt>
+          <dd class="mono">{{ g.carPlate ?? 'még nincs' }}</dd>
+        </dl>
+      </article>
+    } @empty {
+      <p class="muted">Erre a napra nem vagy beosztva.</p>
+    }
+
+    @if (day().absence; as absence) {
+      <div class="away-box">
+        <p>
+          <strong>Nem érsz rá</strong>
+          @if (absence.dateFrom !== absence.dateTo) {
+            <span class="muted">
+              ({{ longDay(absence.dateFrom) }} – {{ longDay(absence.dateTo) }})</span
+            >
+          }
+        </p>
+        @if (absence.reason) {
+          <p class="muted">{{ absence.reason }}</p>
+        }
+        @if (absence.dateTo >= selected() && !day().isPast) {
+          <button
+            class="btn btn-ghost btn-sm"
+            type="button"
+            [disabled]="busy()"
+            (click)="withdraw(absence)"
+          >
+            Visszavonás
+          </button>
+        }
+      </div>
+    } @else if (!day().isPast && !day().games.length) {
+      <div class="away-form">
+        <label class="field">
+          Indoklás (nem kötelező)
+          <input
+            class="input"
+            maxlength="300"
+            placeholder="pl. vizsga, szabadság"
+            [value]="reason()"
+            (input)="reason.set(value($event))"
+          />
+        </label>
+        <button class="btn btn-primary" type="button" [disabled]="busy()" (click)="markAway()">
+          {{ busy() ? 'Mentés…' : 'Nem érek rá ezen a napon' }}
+        </button>
+        <p class="hint muted">Több napot egyszerre a Távolléteim oldalon adhatsz meg.</p>
+      </div>
+    }
+  </aside>
+</div>

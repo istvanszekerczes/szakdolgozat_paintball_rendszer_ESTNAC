@@ -1,0 +1,35 @@
+<section class="page-header">
+  <div class="container">
+    <span class="eyebrow">{{ 'faq.eyebrow' | translate }}</span>
+    <h1 class="page-header-title">{{ 'faq.title' | translate }}</h1>
+    <p class="page-header-lead lead">
+      {{ 'faq.lead' | translate }}
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container faq">
+    <div class="faq-list">
+      @for (faq of faqs; track faq; let i = $index) {
+        <app-accordion
+          [question]="'faq.items.' + faq + '.q' | translate"
+          [answer]="'faq.items.' + faq + '.a' | translate"
+          [index]="i"
+        />
+      }
+    </div>
+
+    <aside class="card faq-help">
+      <span class="eyebrow">{{ 'faq.helpEyebrow' | translate }}</span>
+      <h2 class="faq-help-title">{{ 'faq.helpTitle' | translate }}</h2>
+      <p>
+        {{ 'faq.helpText' | translate }}
+      </p>
+      <div class="faq-help-actions">
+        <a routerLink="/kapcsolat" class="btn btn-primary">{{ 'common.contactUs' | translate }}</a>
+        <a [href]="phoneHref" class="btn btn-secondary">{{ phone }}</a>
+      </div>
+    </aside>
+  </div>
+</section>

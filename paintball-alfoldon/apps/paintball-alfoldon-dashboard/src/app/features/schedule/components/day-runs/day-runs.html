@@ -1,0 +1,78 @@
+@if (loadError()) {
+  <p class="error" role="alert">{{ loadError() }}</p>
+}
+
+@for (day of days(); track day.date) {
+  <section class="day" [attr.aria-label]="fullDate(day.date)">
+    <div class="day-head">
+      <button class="day-title" type="button" (click)="pickDay.emit(day.date)">
+        {{ fullDate(day.date) }}
+      </button>
+      @if (!day.fits) {
+        <app-status-badge label="Túlfoglalt nap" tone="danger" />
+      } @else if (unassigned(day)) {
+        <app-status-badge [label]="unassigned(day) + ' autónak nincs dolgozója'" tone="warn" />
+      } @else {
+        <app-status-badge label="Mindenki beosztva" tone="ok" />
+      }
+    </div>
+
+    @if (!day.fits) {
+      <p class="muted small">
+        Ezen a napon több játék van, mint amennyit az autók el tudnak vállalni. Mondj le vagy
+        helyezz át egy foglalást.
+      </p>
+    }
+
+    @for (run of day.runs; track run.carId) {
+      <article class="run" [class.missing]="!run.worker">
+        <div class="car">
+          <strong class="mono">{{ run.plate }}</strong>
+          <span class="muted small mono">{{ hm(run.from) }}–{{ hm(run.to) }}</span>
+        </div>
+        <ul class="games">
+          @for (g of run.games; track g.bookingId) {
+            <li>
+              <a [routerLink]="['/foglalasok', g.bookingId]">
+                <span class="mono">{{ hm(g.startTime) }}–{{ hm(g.endTime) }}</span>
+                {{ g.venueName }}
+              </a>
+              <span class="muted small">{{ g.headcount }} fő</span>
+              @if (g.status === 'PENDING') {
+                <app-status-badge label="Függő" tone="warn" />
+              }
+            </li>
+          }
+        </ul>
+        <label class="worker">
+          <span class="sr-only">Dolgozó: {{ run.plate }}, {{ fullDate(day.date) }}</span>
+          <select
+            class="input"
+            [disabled]="saving() === key(day, run)"
+            (change)="choose(day, run, $event)"
+          >
+            <option value="" [selected]="!run.worker">– nincs beosztva –</option>
+            @if (run.worker && !isCandidate(run)) {
+              <option [value]="run.worker.id" selected>{{ run.worker.name }} (nem ér rá)</option>
+            }
+            @for (c of run.candidates; track c.id) {
+              <option [value]="c.id" [selected]="c.id === run.worker?.id">{{ c.name }}</option>
+            }
+          </select>
+          @if (run.workerAway) {
+            <span class="field-warn small">{{ run.worker?.name }} ezen a napon nem ér rá.</span>
+          } @else if (!run.candidates.length && !run.worker) {
+            <span class="field-warn small">Nincs szabad dolgozó erre a napra.</span>
+          }
+          @if (saveError()?.key === key(day, run)) {
+            <span class="error small" role="alert">{{ saveError()?.message }}</span>
+          }
+        </label>
+      </article>
+    }
+  </section>
+} @empty {
+  <p class="empty muted">
+    {{ loading() ? 'Betöltés…' : 'A következő ' + daysShown + ' napban nincs játék.' }}
+  </p>
+}

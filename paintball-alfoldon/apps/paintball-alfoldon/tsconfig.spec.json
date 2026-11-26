@@ -1,0 +1,15 @@
+/* A TypeScript konfigurációs fájlról bővebben: https://www.typescriptlang.org/docs/handbook/tsconfig-json.html. */
+/* Az Angular compiler beállításairól bővebben: https://angular.dev/reference/configs/angular-compiler-options. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../dist/out-tsc/spec",
+    "types": [
+      "vitest/globals"
+    ]
+  },
+  "include": [
+    "src/**/*.d.ts",
+    "src/**/*.spec.ts"
+  ]
+}

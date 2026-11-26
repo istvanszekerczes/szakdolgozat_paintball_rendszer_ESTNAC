@@ -1,0 +1,3 @@
+# Netlify: a dashboard csak böngészőben renderelődik, így minden URL az alkalmazás vázát adja vissza.
+# Az `npm run build:dashboard:netlify` paranccsal kell deployolni, ez az index.csr.html-t index.html-re másolja.
+/*  /index.html  200

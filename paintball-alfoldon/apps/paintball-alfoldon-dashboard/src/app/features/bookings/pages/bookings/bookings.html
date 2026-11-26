@@ -1,0 +1,108 @@
+<header class="head">
+  <h1>Foglalások</h1>
+  <p class="muted">{{ loading() ? 'Betöltés…' : list().length + ' foglalás' }}</p>
+</header>
+
+<form class="card filters" aria-label="Szűrők" (submit)="$event.preventDefault()">
+  <label class="field">
+    Állapot
+    <select class="input" (change)="setFilter('status', $event)">
+      <option value="" [selected]="!filter().status">Mind</option>
+      @for (s of statuses; track s) {
+        <option [value]="s" [selected]="s === filter().status">{{ labels[s] }}</option>
+      }
+    </select>
+  </label>
+  <label class="field">
+    Pálya
+    <select class="input" (change)="setFilter('venue', $event)">
+      <option value="" [selected]="!filter().venue">Mind</option>
+      @for (v of venues(); track v.slug) {
+        <option [value]="v.slug" [selected]="v.slug === filter().venue">{{ v.name }}</option>
+      }
+    </select>
+  </label>
+  <label class="field">
+    Ettől
+    <input
+      class="input"
+      type="date"
+      [value]="filter().from ?? ''"
+      (change)="setFilter('from', $event)"
+    />
+  </label>
+  <label class="field">
+    Eddig
+    <input
+      class="input"
+      type="date"
+      [value]="filter().to ?? ''"
+      (change)="setFilter('to', $event)"
+    />
+  </label>
+  <!-- Mindig kirajzoljuk (ha nem kell, letiltva), így a legördülők szélessége nem változik, amikor szűrsz. -->
+  <button
+    class="btn btn-ghost clear"
+    type="button"
+    [disabled]="!hasFilter()"
+    (click)="clearFilters()"
+  >
+    Szűrők törlése
+  </button>
+</form>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+<div class="content" [class.with-detail]="id()">
+  <section class="card table-card" aria-label="Foglalások listája">
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Időpont</th>
+            <th scope="col">Pálya</th>
+            <th scope="col">Foglaló</th>
+            <th scope="col" class="num">Létszám</th>
+            <th scope="col">Állapot</th>
+            <th scope="col">Beérkezett</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (b of list(); track b.id) {
+            <tr [class.selected]="selectedId() === b.id">
+              <td>
+                <a
+                  class="row-link"
+                  [routerLink]="['/foglalasok', b.id]"
+                  queryParamsHandling="preserve"
+                >
+                  {{ longDay(b.date) }}
+                  <span class="mono muted">{{ hm(b.startTime) }}–{{ hm(b.endTime) }}</span>
+                </a>
+              </td>
+              <td>{{ b.venueName }}</td>
+              <td>{{ b.customer.name }}</td>
+              <td class="num headcount">{{ b.headcount }}</td>
+              <td>
+                <span class="badge" [class]="'badge st-' + b.status">{{ labels[b.status] }}</span>
+              </td>
+              <td class="muted created">{{ relative(b.createdAt) }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="muted none">
+                {{ loading() ? 'Betöltés…' : 'Nincs a szűrésnek megfelelő foglalás.' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  @if (selectedId(); as sid) {
+    <app-booking-detail [bookingId]="sid" [initial]="selected()" (closed)="close()" />
+  }
+</div>

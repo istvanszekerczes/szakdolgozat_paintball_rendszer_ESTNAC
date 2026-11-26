@@ -1,0 +1,139 @@
+:host {
+  display: block;
+}
+
+.wizard {
+  /* Ugyanaz az érték, mint a .card paddingja, így a ragadós gomb sor elér a kártya széléig */
+  --wizard-pad: clamp(1.125rem, 3vw, 2rem);
+
+  display: grid;
+  gap: 1.5rem;
+
+  @media (max-width: 640px) {
+    gap: 1.25rem;
+  }
+}
+
+.wizard-title {
+  display: grid;
+  gap: 0.35rem;
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  letter-spacing: -0.01em;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.wizard-hint {
+  font-size: 0.875rem;
+  color: var(--fg-3);
+}
+
+.wizard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+
+  /* Telefonon: a Vissza / Tovább gombok lent a képernyőn maradnak, amíg egy hosszú lépés görög */
+  @media (max-width: 640px) {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin: 0 calc(-1 * var(--wizard-pad)) calc(-1 * var(--wizard-pad));
+    padding: 0.75rem var(--wizard-pad) calc(0.75rem + env(safe-area-inset-bottom));
+    background: rgba(17, 17, 17, 0.94);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  }
+
+  .btn-primary {
+    margin-left: auto;
+  }
+
+  @media (max-width: 480px) {
+    .btn {
+      flex: 1 1 auto;
+    }
+  }
+}
+
+.progress {
+  display: flex;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+
+.progress-item {
+  flex: 1 1 0;
+  min-width: 0;
+  border-top: 3px solid var(--line-2);
+  transition: border-color var(--dur) var(--ease);
+
+  &.is-done {
+    border-color: var(--accent-a40);
+  }
+
+  &.is-current {
+    border-color: var(--accent);
+  }
+}
+
+.progress-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0.5rem 0 0;
+  border: 0;
+  background: none;
+  color: var(--fg-3);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: left;
+
+  .is-current & {
+    color: var(--fg);
+  }
+}
+
+button.progress-btn {
+  cursor: pointer;
+
+  &:hover .progress-label {
+    color: var(--fg);
+    text-decoration: underline;
+  }
+}
+
+.progress-num {
+  font-size: 0.75rem;
+}
+
+.progress-label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 560px) {
+  .progress-label {
+    display: none;
+  }
+
+  .is-current .progress-label {
+    display: inline;
+  }
+
+  .progress-item.is-current {
+    flex-grow: 3;
+  }
+}

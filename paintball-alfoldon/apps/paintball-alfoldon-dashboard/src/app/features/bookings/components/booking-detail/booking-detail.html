@@ -1,0 +1,89 @@
+<div class="card-head">
+  <h2>Foglalás #{{ bookingId() }}</h2>
+  <button class="icon-btn" type="button" aria-label="Bezárás" (click)="closed.emit()">
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  </button>
+</div>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+@if (booking(); as b) {
+  <span class="badge" [class]="'badge st-' + b.status">{{ labels[b.status] }}</span>
+  <dl>
+    <dt>Időpont</dt>
+    <dd>
+      {{ longDay(b.date) }}, <span class="mono">{{ hm(b.startTime) }}–{{ hm(b.endTime) }}</span>
+    </dd>
+    <dt>Pálya</dt>
+    <dd>{{ b.venueName }}</dd>
+    <dt>Létszám</dt>
+    <dd>{{ b.headcount }} fő</dd>
+    <dt>Foglaló</dt>
+    <dd>{{ b.customer.name }}</dd>
+    <dt>E-mail</dt>
+    <dd>
+      <a [href]="'mailto:' + b.customer.email">{{ b.customer.email }}</a>
+    </dd>
+    <dt>Telefon</dt>
+    <dd>
+      <a [href]="'tel:' + b.customer.phone">{{ b.customer.phone }}</a>
+    </dd>
+    @if (b.note) {
+      <dt>Megjegyzés</dt>
+      <dd class="note">{{ b.note }}</dd>
+    }
+    <dt>Beérkezett</dt>
+    <dd>{{ relative(b.createdAt) }}</dd>
+  </dl>
+
+  @if (nextStatuses().length) {
+    <div class="detail-actions">
+      @for (s of nextStatuses(); track s) {
+        <button
+          type="button"
+          class="btn"
+          [class.btn-primary]="s === 'ACCEPTED'"
+          [class.btn-ghost]="s === 'REJECTED'"
+          [class.btn-danger]="s === 'CANCELLED'"
+          [disabled]="busy()"
+          (click)="changeStatus(s)"
+        >
+          {{ actionLabels[s] }}
+        </button>
+      }
+    </div>
+  } @else {
+    <p class="muted small">Ennek a foglalásnak az állapota már nem módosítható.</p>
+  }
+
+  @if (assignable()) {
+    <div class="crew">
+      <h3>Beosztás</h3>
+      <p>
+        <span class="muted">Autó:</span>
+        <span class="mono">{{ b.car?.plate ?? 'még nincs' }}</span>
+        ·
+        <span class="muted">Dolgozó:</span>
+        {{ b.employees.length ? b.employees[0].name : 'nincs beosztva' }}
+      </p>
+      <a class="link" routerLink="/beosztas" [queryParams]="{ datum: b.date }"
+        >Beosztás erre a napra →</a
+      >
+    </div>
+  }
+} @else if (!error()) {
+  <p class="muted">Betöltés…</p>
+}

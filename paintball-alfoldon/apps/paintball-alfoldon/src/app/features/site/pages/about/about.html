@@ -1,0 +1,77 @@
+<section class="page-header">
+  <div class="container">
+    <span class="eyebrow">{{ 'about.eyebrow' | translate }}</span>
+    <h1 class="page-header-title">{{ 'about.title' | translate }}</h1>
+    <p class="page-header-lead lead">
+      {{ 'about.lead' | translate }}
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container about">
+    <div class="prose about-story">
+      <h2>{{ 'about.storyTitle' | translate }}</h2>
+      <p>
+        {{ 'about.story1' | translate }}
+        <strong>{{ 'about.story1Name' | translate }}</strong
+        >.
+      </p>
+      <p>
+        {{ 'about.story2Before' | translate }}
+        <strong>{{ 'about.story2Name' | translate }}</strong
+        >{{ 'about.story2After' | translate }}
+      </p>
+      <p class="about-timeline mono">{{ 'about.timeline' | translate }}</p>
+    </div>
+
+    <aside class="card about-mission">
+      <span class="eyebrow">{{ 'about.missionEyebrow' | translate }}</span>
+      <h2 class="about-mission-title">{{ 'about.missionTitle' | translate }}</h2>
+      <div class="prose">
+        <p>
+          {{ 'about.mission1Before' | translate }}
+          <strong>{{ 'about.mission1Strong' | translate }}</strong
+          >{{ 'about.mission1After' | translate }}
+        </p>
+        <p>
+          {{ 'about.mission2' | translate }}
+        </p>
+        <p>
+          {{ 'about.mission3' | translate }}
+        </p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="section section-alt section-line" [attr.aria-label]="'about.statsAria' | translate">
+  <div class="container stats">
+    <div class="stat">
+      <span class="stat-num">20<em>+</em></span
+      ><span class="stat-label">{{ 'about.statYears' | translate }}</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">7</span
+      ><span class="stat-label">{{ 'about.statVenues' | translate }}</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">100k<em>+</em></span
+      ><span class="stat-label">{{ 'about.statPlayers' | translate }}</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">100<em>%</em></span
+      ><span class="stat-label">{{ 'about.statAdrenaline' | translate }}</span>
+    </div>
+  </div>
+</section>
+
+<section class="section section-line cta">
+  <div class="container cta-inner">
+    <h2>{{ 'about.ctaTitle' | translate }}</h2>
+    <p class="lead">
+      {{ 'about.ctaLead' | translate }}
+    </p>
+    <a routerLink="/foglalas" class="btn btn-primary btn-lg">{{ 'about.ctaButton' | translate }}</a>
+  </div>
+</section>

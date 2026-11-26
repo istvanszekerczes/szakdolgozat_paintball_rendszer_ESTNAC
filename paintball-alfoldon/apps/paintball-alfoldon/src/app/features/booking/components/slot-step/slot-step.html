@@ -1,0 +1,74 @@
+<div class="field">
+  <label for="bw-date" class="field-label">{{ 'booking.date' | translate }}</label>
+  <input
+    id="bw-date"
+    type="date"
+    class="input slot-date"
+    [formField]="form().date"
+    [attr.min]="minDate()"
+    [attr.max]="maxDate()"
+    [attr.aria-invalid]="showsError(form().date)"
+    [attr.aria-describedby]="showsError(form().date) ? 'bw-date-error' : 'bw-date-hint'"
+  />
+  @if (showsError(form().date)) {
+    <app-field-errors [field]="form().date" errorId="bw-date-error" />
+  } @else {
+    <p id="bw-date-hint" class="hint">{{ 'booking.dateHint' | translate }}</p>
+  }
+</div>
+
+@if (dateReady()) {
+  <fieldset class="slots">
+    <legend class="field-label">{{ 'booking.startTime' | translate }}</legend>
+    @if (loading()) {
+      <p class="hint" aria-live="polite">{{ 'booking.slotsLoading' | translate }}</p>
+    } @else if (loadError()) {
+      <p class="field-error" role="alert">
+        {{ 'booking.slotsError' | translate }}
+        <button type="button" class="btn btn-ghost btn-sm" (click)="retry.emit()">
+          {{ 'common.retry' | translate }}
+        </button>
+      </p>
+    } @else if (availability(); as day) {
+      @if (!day.bookable) {
+        <p class="hint">
+          {{ 'booking.dayNotBookable' | translate }} <a [href]="phoneHref">{{ phone }}</a
+          >.
+        </p>
+      } @else if (!hasFreeSlot(day)) {
+        <p class="hint">
+          {{ 'booking.dayFull' | translate }}
+        </p>
+      } @else {
+        <div class="slots-grid">
+          @for (slot of day.slots; track slot.start) {
+            <button
+              type="button"
+              class="slot"
+              [class.is-recommended]="slot.recommended"
+              [class.is-selected]="slot.start === form().startTime().value()"
+              [attr.aria-pressed]="slot.start === form().startTime().value()"
+              [disabled]="!slot.available"
+              (click)="pick(slot.start)"
+            >
+              <span class="mono">{{ short(slot.start) }}–{{ short(slot.end) }}</span>
+              @if (!slot.available) {
+                <span class="slot-taken">{{ 'booking.slotTaken' | translate }}</span>
+              } @else if (slot.recommended) {
+                <span class="slot-recommended">{{ 'booking.slotRecommended' | translate }}</span>
+              }
+            </button>
+          }
+        </div>
+        @if (hasRecommended(day)) {
+          <p class="hint">{{ 'booking.slotsRecommendedHint' | translate }}</p>
+        }
+      }
+    }
+    <app-field-errors [field]="form().startTime" errorId="bw-time-error" />
+  </fieldset>
+}
+
+@if (ruleError(); as message) {
+  <p class="field-error" role="alert">{{ message | translate }}</p>
+}

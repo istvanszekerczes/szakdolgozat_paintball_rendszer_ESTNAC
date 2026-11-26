@@ -1,0 +1,73 @@
+<header class="page-head">
+  <div>
+    <h1>Beosztások</h1>
+    <p class="muted">
+      {{
+        loading()
+          ? 'Betöltés…'
+          : games().length
+            ? games().length + ' közelgő játék, ' + days().length + ' munkanap'
+            : 'Nincs közelgő beosztásod'
+      }}
+    </p>
+  </div>
+  <a class="btn btn-ghost" routerLink="/sajat-naptar">Naptár nézet</a>
+</header>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+@for (day of days(); track day.date) {
+  <section class="day" [attr.aria-label]="fullDate(day.date)">
+    <h2>
+      {{ fullDate(day.date) }}
+      @if (day.tag) {
+        <span class="tag">{{ day.tag }}</span>
+      }
+    </h2>
+    @for (g of day.games; track g.bookingId) {
+      <article class="card game">
+        <div class="time">
+          <strong class="mono">{{ hm(g.startTime) }}–{{ hm(g.endTime) }}</strong>
+          @if (g.status === 'PENDING') {
+            <app-status-badge label="Még nem végleges" tone="warn" />
+          }
+        </div>
+        <div class="where">
+          <strong>{{ g.venueName }}</strong>
+          <span class="muted">{{ g.venueAddress }}</span>
+        </div>
+        <dl>
+          <dt>Indulás</dt>
+          <dd>
+            @if (g.departAt) {
+              <span class="mono">{{ hm(g.departAt) }}</span>
+              {{ g.departFrom ? '(' + g.departFrom + ')' : '(bázis)' }}
+            } @else {
+              ugyanott maradsz
+            }
+          </dd>
+          <dt>Vissza</dt>
+          <dd>
+            @if (g.backAt) {
+              kb. <span class="mono">{{ hm(g.backAt) }}</span>
+            } @else {
+              utána jön a következő játék
+            }
+          </dd>
+          <dt>Létszám</dt>
+          <dd>{{ g.headcount }} fő</dd>
+          <dt>Autó</dt>
+          <dd class="mono">{{ g.carPlate ?? 'még nincs' }}</dd>
+        </dl>
+      </article>
+    }
+  </section>
+} @empty {
+  @if (!loading() && !error()) {
+    <div class="card empty-box">
+      <p>Még nem osztottak be játékra. Ha beosztanak, itt és a naptáradban is megjelenik.</p>
+    </div>
+  }
+}

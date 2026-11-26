@@ -1,0 +1,193 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "npm"
+  },
+  "newProjectRoot": "apps",
+  "projects": {
+    "paintball-alfoldon": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "apps/paintball-alfoldon",
+      "sourceRoot": "apps/paintball-alfoldon/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "dist/apps/paintball-alfoldon",
+            "browser": "apps/paintball-alfoldon/src/main.ts",
+            "tsConfig": "apps/paintball-alfoldon/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "apps/paintball-alfoldon/public"
+              },
+              {
+                "glob": "maplibre-gl-worker.mjs",
+                "input": "node_modules/maplibre-gl/dist",
+                "output": "/"
+              },
+              {
+                "glob": "maplibre-gl-shared.mjs",
+                "input": "node_modules/maplibre-gl/dist",
+                "output": "/"
+              }
+            ],
+            "styles": [
+              "node_modules/maplibre-gl/dist/maplibre-gl.css",
+              "apps/paintball-alfoldon/src/styles.scss"
+            ],
+            "server": "apps/paintball-alfoldon/src/main.server.ts",
+            "outputMode": "server",
+            "security": {
+              "allowedHosts": [
+                "localhost",
+                "paintball-alfoldon.netlify.app"
+              ]
+            },
+            "ssr": {
+              "entry": "apps/paintball-alfoldon/src/server.ts"
+            }
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "8kB",
+                  "maximumError": "16kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "paintball-alfoldon:build:production"
+            },
+            "development": {
+              "buildTarget": "paintball-alfoldon:build:development"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "apps/paintball-alfoldon/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "paintball-alfoldon-dashboard": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "apps/paintball-alfoldon-dashboard",
+      "sourceRoot": "apps/paintball-alfoldon-dashboard/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "defaultConfiguration": "production",
+          "options": {
+            "outputPath": "dist/apps/paintball-alfoldon-dashboard",
+            "browser": "apps/paintball-alfoldon-dashboard/src/main.ts",
+            "tsConfig": "apps/paintball-alfoldon-dashboard/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "apps/paintball-alfoldon-dashboard/public"
+              }
+            ],
+            "styles": [
+              "apps/paintball-alfoldon-dashboard/src/styles.scss"
+            ],
+            "server": "apps/paintball-alfoldon-dashboard/src/main.server.ts",
+            "ssr": {
+              "entry": "apps/paintball-alfoldon-dashboard/src/server.ts"
+            },
+            "outputMode": "server",
+            "security": {
+              "allowedHosts": [
+                "localhost",
+                "paintball-alfoldon-admin.netlify.app"
+              ]
+            }
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kb",
+                  "maximumError": "1mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kb",
+                  "maximumError": "8kb"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          }
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "port": 4300
+          },
+          "configurations": {
+            "production": {
+              "buildTarget": "paintball-alfoldon-dashboard:build:production"
+            },
+            "development": {
+              "buildTarget": "paintball-alfoldon-dashboard:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "apps/paintball-alfoldon-dashboard/tsconfig.spec.json"
+          }
+        }
+      }
+    }
+  }
+}

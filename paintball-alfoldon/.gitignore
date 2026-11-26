@@ -1,0 +1,54 @@
+# Bővebben a fájlok kihagyásáról: https://docs.github.com/get-started/getting-started-with-git/ignoring-files
+
+# Lefordított kimenet
+/dist
+/tmp
+/out-tsc
+/bazel-out
+
+# Node
+/node_modules
+npm-debug.log
+yarn-error.log
+
+# IDE-k és szerkesztők
+.idea/
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# Visual Studio Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.history/*
+
+# Egyéb
+/.angular/cache
+.sass-cache/
+/connect.lock
+/coverage
+/libpeerconnection.log
+testem.log
+/typings
+__screenshots__/
+
+# Rendszerfájlok
+.DS_Store
+Thumbs.db
+
+# Helyi környezet (lásd .env.example)
+.env
+.env.local
+
+# A scripts/set-env.mjs generálja a .env-ből
+/apps/paintball-alfoldon/src/environments/environment.ts
+/apps/paintball-alfoldon-dashboard/src/environments/environment.ts
+
+# Netlify CLI link állapot
+.netlify

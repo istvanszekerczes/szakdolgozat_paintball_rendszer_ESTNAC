@@ -1,0 +1,55 @@
+<header class="page-head">
+  <div>
+    <h1>Beosztás</h1>
+    <p class="muted">Autónként és naponként egy dolgozó · {{ title() }}-tól</p>
+  </div>
+</header>
+
+<div class="card toolbar">
+  <button class="btn btn-ghost" type="button" aria-label="Előző nap" (click)="go(-1)">‹</button>
+  <label class="field">
+    <span class="sr-only">Nap</span>
+    <input class="input" type="date" [value]="date()" (change)="pick($event)" />
+  </label>
+  <button class="btn btn-ghost" type="button" aria-label="Következő nap" (click)="go(1)">›</button>
+  <button class="btn btn-ghost" type="button" (click)="setDate(todayIso)">Ma</button>
+</div>
+
+<section class="card" aria-labelledby="napok-cim">
+  <div class="card-head">
+    <h2 id="napok-cim">Napok és autók</h2>
+    <span class="muted small">függő foglalásokkal együtt</span>
+  </div>
+  <app-day-runs [from]="date()" (pickDay)="setDate($event)" />
+</section>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+<section class="card" aria-labelledby="idovonal-cim">
+  <div class="card-head">
+    <h2 id="idovonal-cim">Autók · {{ title() }}</h2>
+  </div>
+  @if (schedule(); as s) {
+    <app-car-timeline [schedule]="s" />
+  } @else {
+    <p class="muted">Betöltés…</p>
+  }
+</section>
+
+<div class="cols">
+  <section class="card" aria-labelledby="javaslat-cim">
+    <div class="card-head">
+      <h2 id="javaslat-cim">Javasolt dolgozók · {{ title() }}</h2>
+    </div>
+    <app-proposal-panel [date]="date()" />
+  </section>
+
+  <section class="card" aria-labelledby="dolgozok-cim">
+    <div class="card-head"><h2 id="dolgozok-cim">Ki dolgozik</h2></div>
+    @if (schedule(); as s) {
+      <app-staff-today [schedule]="s" />
+    }
+  </section>
+</div>

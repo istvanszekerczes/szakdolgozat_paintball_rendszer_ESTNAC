@@ -1,0 +1,107 @@
+<header class="page-head">
+  <div>
+    <h1>Távolléteim</h1>
+    <p class="muted">Ezeken a napokon nem osztanak be játékra.</p>
+  </div>
+</header>
+
+<form class="card box" aria-labelledby="new-absence" (submit)="add($event)">
+  <h2 id="new-absence">Új távollét</h2>
+  <div class="form-row">
+    <label class="field">
+      Első nap
+      <input
+        class="input"
+        type="date"
+        required
+        [min]="today"
+        [value]="form().dateFrom"
+        (change)="set('dateFrom', $event)"
+      />
+    </label>
+    <label class="field">
+      Utolsó nap
+      <input
+        class="input"
+        type="date"
+        required
+        [min]="form().dateFrom || today"
+        [value]="form().dateTo"
+        (change)="set('dateTo', $event)"
+      />
+    </label>
+  </div>
+  <label class="field">
+    Indoklás (nem kötelező)
+    <input
+      class="input"
+      maxlength="300"
+      placeholder="pl. vizsga, szabadság"
+      [value]="form().reason"
+      (input)="set('reason', $event)"
+    />
+  </label>
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  @if (saved()) {
+    <p class="ok" role="status">Rögzítve.</p>
+  }
+  <p class="hint muted">
+    Arra a napra, amikor már be vagy osztva játékra, nem adhatsz meg távollétet: ilyenkor szólj az
+    adminnak.
+  </p>
+  <button class="btn btn-primary" type="submit" [disabled]="busy() || !form().dateFrom">
+    {{ busy() ? 'Mentés…' : 'Hozzáadás' }}
+  </button>
+</form>
+
+<section class="card box" aria-labelledby="upcoming-absences">
+  <h2 id="upcoming-absences">Közelgő távollétek</h2>
+  <ul class="x-list">
+    @for (x of upcoming(); track x.id) {
+      <li>
+        <div class="grow">
+          <span
+            >{{ longDay(x.dateFrom)
+            }}{{ x.dateTo !== x.dateFrom ? ' – ' + longDay(x.dateTo) : '' }}</span
+          >
+          @if (x.reason) {
+            <span class="muted">{{ x.reason }}</span>
+          }
+        </div>
+        <button
+          class="btn btn-ghost btn-sm"
+          type="button"
+          [attr.aria-label]="'Távollét visszavonása: ' + x.dateFrom"
+          (click)="remove(x)"
+        >
+          Visszavonás
+        </button>
+      </li>
+    } @empty {
+      <li class="muted">{{ loading() ? 'Betöltés…' : 'Nincs közelgő távolléted.' }}</li>
+    }
+  </ul>
+
+  @if (past().length) {
+    <details>
+      <summary class="muted">Korábbiak ({{ past().length }})</summary>
+      <ul class="x-list">
+        @for (x of past(); track x.id) {
+          <li class="past">
+            <div class="grow">
+              <span
+                >{{ longDay(x.dateFrom)
+                }}{{ x.dateTo !== x.dateFrom ? ' – ' + longDay(x.dateTo) : '' }}</span
+              >
+              @if (x.reason) {
+                <span class="muted">{{ x.reason }}</span>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    </details>
+  }
+</section>

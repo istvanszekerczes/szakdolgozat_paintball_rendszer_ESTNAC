@@ -1,0 +1,320 @@
+<a class="skip-link" href="#main-content">{{ 'header.skipLink' | translate }}</a>
+
+<!-- Fejléc -->
+<header class="site-header">
+  <div class="container site-header-inner">
+    <a routerLink="/" class="brand" [attr.aria-label]="'header.homeAria' | translate">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">Paintball Alföldön</span>
+    </a>
+
+    <nav class="nav" [attr.aria-label]="'header.mainNav' | translate">
+      <ul class="nav-list">
+        <li>
+          <a
+            routerLink="/"
+            routerLinkActive="is-active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="nav-link"
+            >{{ 'header.home' | translate }}</a
+          >
+        </li>
+
+        <li
+          class="nav-item"
+          (mouseenter)="openVenues()"
+          (mouseleave)="closeVenues()"
+          (focusout)="onVenuesFocusOut($event)"
+        >
+          <button
+            type="button"
+            class="nav-link nav-toggle"
+            [class.is-active]="venuesOpen()"
+            aria-haspopup="true"
+            [attr.aria-expanded]="venuesOpen()"
+            aria-controls="venues-menu"
+            (click)="toggleVenues()"
+          >
+            {{ 'header.venues' | translate }}
+            <svg
+              class="nav-chevron"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+
+          <div id="venues-menu" class="dropdown" [class.is-open]="venuesOpen()">
+            <ul class="dropdown-panel">
+              @for (loc of locations(); track loc.id) {
+                <li>
+                  <a
+                    [routerLink]="['/', loc.id]"
+                    routerLinkActive="is-active"
+                    class="dropdown-link"
+                    (click)="closeVenues()"
+                  >
+                    <span class="dropdown-text">
+                      <span class="dropdown-city">{{ loc.city }}</span>
+                      <span class="dropdown-venue">{{ loc.venue }}</span>
+                    </span>
+                    <span class="pill" [class.pill-accent]="loc.indoor">{{
+                      fieldType(loc) | translate
+                    }}</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          </div>
+        </li>
+
+        <li>
+          <a routerLink="/rolunk" routerLinkActive="is-active" class="nav-link">{{
+            'header.about' | translate
+          }}</a>
+        </li>
+        <li>
+          <a routerLink="/gyik" routerLinkActive="is-active" class="nav-link">{{
+            'header.faq' | translate
+          }}</a>
+        </li>
+        <li>
+          <a routerLink="/galeria" routerLinkActive="is-active" class="nav-link">{{
+            'header.gallery' | translate
+          }}</a>
+        </li>
+        <li>
+          <a routerLink="/kapcsolat" routerLinkActive="is-active" class="nav-link">{{
+            'header.contact' | translate
+          }}</a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="site-header-actions">
+      <app-language-switch />
+      <a routerLink="/foglalas" class="btn btn-primary btn-sm site-header-cta">{{
+        'common.book' | translate
+      }}</a>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        [class.is-open]="menuOpen()"
+        [attr.aria-expanded]="menuOpen()"
+        aria-controls="mobile-menu"
+        (click)="toggleMenu()"
+      >
+        <span class="sr-only">{{
+          (menuOpen() ? 'header.menuClose' : 'header.menuOpen') | translate
+        }}</span>
+        <span class="menu-toggle-bar" aria-hidden="true"></span>
+        <span class="menu-toggle-bar" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Mobil navigáció (csak nyitva van kirajzolva, így egyébként nincs benne a tab sorrendben) -->
+@if (menuOpen()) {
+  <div id="mobile-menu" class="mobile-menu">
+    <nav class="container mobile-menu-inner" [attr.aria-label]="'header.mobileNav' | translate">
+      <ul class="mobile-menu-list">
+        <li>
+          <a
+            routerLink="/"
+            routerLinkActive="is-active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="mobile-menu-link"
+            >{{ 'header.home' | translate }}</a
+          >
+        </li>
+        <li>
+          <a routerLink="/rolunk" routerLinkActive="is-active" class="mobile-menu-link">{{
+            'header.about' | translate
+          }}</a>
+        </li>
+        <li>
+          <a routerLink="/gyik" routerLinkActive="is-active" class="mobile-menu-link">{{
+            'header.faq' | translate
+          }}</a>
+        </li>
+        <li>
+          <a routerLink="/galeria" routerLinkActive="is-active" class="mobile-menu-link">{{
+            'header.gallery' | translate
+          }}</a>
+        </li>
+        <li>
+          <a routerLink="/kapcsolat" routerLinkActive="is-active" class="mobile-menu-link">{{
+            'header.contact' | translate
+          }}</a>
+        </li>
+      </ul>
+
+      <div class="mobile-menu-group">
+        <span class="eyebrow">{{ 'header.ourVenues' | translate }}</span>
+        <ul class="mobile-menu-venues">
+          @for (loc of locations(); track loc.id) {
+            <li>
+              <a
+                [routerLink]="['/', loc.id]"
+                routerLinkActive="is-active"
+                class="mobile-menu-venue"
+              >
+                <span class="mobile-menu-venue-text">
+                  <strong>{{ loc.city }}</strong>
+                  <span class="muted">{{ loc.venue }}</span>
+                </span>
+                <span class="pill" [class.pill-accent]="loc.indoor">{{
+                  fieldType(loc) | translate
+                }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <a routerLink="/foglalas" class="btn btn-primary btn-lg btn-block">{{
+        'common.book' | translate
+      }}</a>
+    </nav>
+  </div>
+}
+
+<!-- Az aktuális oldal tartalma -->
+<main id="main-content" class="site-main" tabindex="-1">
+  <router-outlet />
+</main>
+
+<!-- Lábléc -->
+<footer class="site-footer">
+  <div class="container site-footer-grid">
+    <div class="site-footer-brand">
+      <a routerLink="/" class="brand" [attr.aria-label]="'header.homeAria' | translate">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">Paintball Alföldön</span>
+      </a>
+      <p>{{ 'footer.blurb' | translate }}</p>
+      <a
+        href="https://facebook.com/PaintballAlfoldon"
+        target="_blank"
+        rel="noopener"
+        class="btn btn-secondary btn-sm"
+      >
+        <svg
+          class="btn-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+        </svg>
+        Facebook
+      </a>
+    </div>
+
+    <div class="site-footer-col">
+      <h2 class="site-footer-title">{{ 'footer.navigation' | translate }}</h2>
+      <ul class="site-footer-links">
+        <li>
+          <a routerLink="/">{{ 'header.home' | translate }}</a>
+        </li>
+        <li>
+          <a routerLink="/rolunk">{{ 'header.about' | translate }}</a>
+        </li>
+        <li>
+          <a routerLink="/gyik">{{ 'footer.faqLong' | translate }}</a>
+        </li>
+        <li>
+          <a routerLink="/galeria">{{ 'header.gallery' | translate }}</a>
+        </li>
+        <li>
+          <a routerLink="/kapcsolat">{{ 'header.contact' | translate }}</a>
+        </li>
+        <li>
+          <a routerLink="/foglalas">{{ 'common.book' | translate }}</a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="site-footer-col site-footer-col-venues">
+      <h2 class="site-footer-title">{{ 'header.ourVenues' | translate }}</h2>
+      <ul class="site-footer-links">
+        @for (loc of locations(); track loc.id) {
+          <li>
+            <a [routerLink]="['/', loc.id]" [attr.data-venue]="loc.id"
+              >{{ loc.city
+              }}<span class="site-footer-venue muted"
+                ><span aria-hidden="true"> · </span>{{ loc.venue }}</span
+              ></a
+            >
+          </li>
+        }
+      </ul>
+    </div>
+
+    <div class="site-footer-col">
+      <h2 class="site-footer-title">{{ 'footer.reach' | translate }}</h2>
+      <ul class="site-footer-contact">
+        <li><a [href]="emailHref">{{ email }}</a></li>
+        <li><a [href]="phoneHref">{{ phone }}</a></li>
+        <li>
+          <span>{{ 'footer.hours' | translate }}</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="site-footer-bottom">
+    <div class="container site-footer-bottom-inner">
+      <p>{{ 'footer.rights' | translate }}</p>
+      <p class="site-footer-cities">
+        Szeged · Szentes · Szolnok · Kecskemét · Békéscsaba · Orosháza
+      </p>
+    </div>
+  </div>
+</footer>
+
+<!-- Telefonon: a foglalás és a hívás minden oldalon kéznél van, kivéve magát a foglalás oldalt -->
+@if (showActionBar()) {
+  <div class="action-bar" [class.is-hidden]="menuOpen()">
+    <a
+      [href]="phoneHref"
+      class="btn btn-secondary btn-lg action-bar-call"
+      [attr.aria-label]="'actionBar.callAria' | translate: { phone: phone }"
+    >
+      <svg
+        class="btn-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path
+          d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"
+        />
+      </svg>
+      {{ 'actionBar.call' | translate }}
+    </a>
+    <a
+      routerLink="/foglalas"
+      [queryParams]="bookingParams()"
+      class="btn btn-primary btn-lg action-bar-book"
+    >
+      {{ (bookingParams() ? 'common.bookThisVenue' : 'common.bookSlot') | translate }}
+    </a>
+  </div>
+}

@@ -1,0 +1,103 @@
+@if (location(); as loc) {
+  <section class="page-header">
+    <div class="container">
+      <span class="eyebrow">{{ loc.venue }}</span>
+      <h1 class="page-header-title">{{ loc.city }}</h1>
+      <p class="page-header-lead lead">{{ loc.terrainType }}. {{ loc.address }}.</p>
+      <ul class="loc-meta" [attr.aria-label]="'location.keyFactsAria' | translate">
+        <li class="pill" [class.pill-accent]="loc.indoor">{{ fieldType(loc) | translate }}</li>
+        <li class="pill">{{ 'location.recommended' | translate: { count: loc.optHeadcount } }}</li>
+        <li class="pill">{{ 'location.max' | translate: { count: loc.maxHeadcount } }}</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container loc">
+      <div class="loc-main">
+        <div class="prose">
+          <h2>{{ 'location.aboutTitle' | translate }}</h2>
+          <p class="lead">{{ loc.detailedDescription }}</p>
+        </div>
+
+        <div class="prose">
+          <h3>{{ 'location.extrasTitle' | translate }}</h3>
+          <p>{{ 'location.extrasText' | translate }}</p>
+          <ul class="tags" [attr.aria-label]="'location.extrasTitle' | translate">
+            @for (activity of loc.extraActivities; track activity) {
+              <li class="pill">{{ activity }}</li>
+            }
+          </ul>
+        </div>
+
+        <div class="loc-map">
+          <div class="loc-map-head">
+            <h3>{{ 'location.mapTitle' | translate }}</h3>
+            <a [href]="directions(loc)" target="_blank" rel="noopener" class="link-arrow">
+              {{ 'location.directions' | translate }}
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M7 17 17 7M8 7h9v9" />
+              </svg>
+            </a>
+          </div>
+          <app-venue-map [location]="loc" />
+        </div>
+      </div>
+
+      <aside class="loc-side">
+        <div class="card specs-card">
+          <h2 class="specs-card-title">{{ 'location.specsTitle' | translate }}</h2>
+          <dl class="specs">
+            <div class="specs-row">
+              <dt>{{ 'location.address' | translate }}</dt>
+              <dd>{{ loc.address }}</dd>
+            </div>
+            <div class="specs-row">
+              <dt>{{ 'location.terrain' | translate }}</dt>
+              <dd>{{ loc.terrainType }}</dd>
+            </div>
+            <div class="specs-row">
+              <dt>{{ 'location.minHeadcount' | translate }}</dt>
+              <dd>{{ 'common.people' | translate: { count: loc.minHeadcount } }}</dd>
+            </div>
+            <div class="specs-row">
+              <dt>{{ 'location.optHeadcount' | translate }}</dt>
+              <dd class="is-accent">
+                {{ 'common.people' | translate: { count: loc.optHeadcount } }}
+              </dd>
+            </div>
+            <div class="specs-row">
+              <dt>{{ 'location.maxHeadcount' | translate }}</dt>
+              <dd>{{ 'common.people' | translate: { count: loc.maxHeadcount } }}</dd>
+            </div>
+            <div class="specs-row">
+              <dt>{{ 'location.coordinates' | translate }}</dt>
+              <dd class="mono">{{ coords(loc) }}</dd>
+            </div>
+          </dl>
+
+          <div class="specs-card-cta">
+            <p>{{ 'location.ctaText' | translate }}</p>
+            <a
+              routerLink="/foglalas"
+              [queryParams]="{ palya: loc.id }"
+              class="btn btn-primary btn-block"
+              >{{ 'common.bookThisVenue' | translate }}</a
+            >
+            <a routerLink="/kapcsolat" class="btn btn-secondary btn-block">{{
+              'common.requestQuote' | translate
+            }}</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+}

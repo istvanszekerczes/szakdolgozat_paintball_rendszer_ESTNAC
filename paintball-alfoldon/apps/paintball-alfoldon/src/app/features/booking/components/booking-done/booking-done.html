@@ -1,0 +1,29 @@
+<div class="done" role="status">
+  <span class="done-icon" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
+  </span>
+  <h2 class="done-title" tabindex="-1">{{ 'booking.doneTitle' | translate }}</h2>
+  <p>
+    {{ 'booking.doneNumber' | translate }} <strong class="mono">#{{ booking().id }}</strong
+    ><br />
+    {{ venueName() }}, {{ date() }}, <span class="mono">{{ time() }}</span
+    >, {{ 'common.people' | translate: { count: booking().headcount } }}
+  </p>
+  <p class="done-status">
+    {{ 'booking.doneStatus' | translate }}
+    <span class="pill">{{ 'booking.donePending' | translate }}</span
+    >{{ 'booking.doneStatusText' | translate }}
+  </p>
+  <button type="button" class="btn btn-secondary" (click)="again.emit()">
+    {{ 'booking.doneAgain' | translate }}
+  </button>
+</div>
