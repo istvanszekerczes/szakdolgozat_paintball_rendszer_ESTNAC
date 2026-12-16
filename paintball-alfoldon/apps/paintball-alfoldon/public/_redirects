@@ -1,0 +1,3 @@
+# Netlify: a weboldal statikus fájlokként van kint (dist/.../browser). Az előre renderelt oldalakat úgy, ahogy vannak,
+# szolgálja ki, minden más URL a böngészőben renderelt appot kapja, ami a 404 oldalt mutatja.
+/*  /index.csr.html  404

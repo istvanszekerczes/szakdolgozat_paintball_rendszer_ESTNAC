@@ -1,0 +1,201 @@
+<!-- Nyitó rész -->
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="container hero-inner">
+    <span class="eyebrow">{{ 'home.heroEyebrow' | translate }}</span>
+    <h1 id="hero-title" class="hero-title">
+      {{ 'home.heroTitleLine1' | translate }}<br />{{ 'home.heroTitleLine2' | translate }}
+    </h1>
+    <p class="lead">
+      {{ 'home.heroLead' | translate }}
+    </p>
+    <div class="hero-actions">
+      <a routerLink="/foglalas" class="btn btn-primary btn-lg">{{ 'common.book' | translate }}</a>
+      <a routerLink="/kapcsolat" class="btn btn-secondary btn-lg">{{
+        'common.requestQuote' | translate
+      }}</a>
+    </div>
+    <ul class="hero-facts" [attr.aria-label]="'home.factsAria' | translate">
+      <li class="fact">
+        <span class="fact-num">7</span
+        ><span class="fact-label">{{ 'home.factVenues' | translate }}</span>
+      </li>
+      <li class="fact">
+        <span class="fact-num">20+</span
+        ><span class="fact-label">{{ 'home.factYears' | translate }}</span>
+      </li>
+      <li class="fact">
+        <span class="fact-num">{{ groups.min }}–{{ groups.max }}</span
+        ><span class="fact-label">{{ 'home.factGroups' | translate }}</span>
+      </li>
+      <li class="fact">
+        <span class="fact-num">3</span
+        ><span class="fact-label">{{ 'home.factIndoor' | translate }}</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- Térkép -->
+<section class="section section-line" aria-labelledby="map-title">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">{{ 'home.mapEyebrow' | translate }}</span>
+      <h2 id="map-title">{{ 'home.mapTitle' | translate }}</h2>
+      <p>
+        {{ 'home.mapText' | translate }}
+      </p>
+    </div>
+    <app-hungary-map />
+  </div>
+</section>
+
+<!-- Pálya kártyák -->
+<section class="section section-alt" aria-labelledby="venues-title">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">{{ 'home.venuesEyebrow' | translate }}</span>
+      <h2 id="venues-title">{{ 'home.venuesTitle' | translate }}</h2>
+    </div>
+    <div class="venue-grid rail">
+      @for (loc of locations(); track loc.id) {
+        <a [routerLink]="['/', loc.id]" class="card card-interactive venue-card">
+          <div class="venue-card-top">
+            <span class="pill" [class.pill-accent]="loc.indoor">{{
+              fieldType(loc) | translate
+            }}</span>
+            <span class="venue-card-capacity mono">{{
+              'common.people' | translate: { count: loc.optHeadcount }
+            }}</span>
+          </div>
+          <h3>{{ loc.city }}</h3>
+          <p class="venue-card-venue">{{ loc.venue }}</p>
+          <p class="venue-card-desc">{{ loc.terrainType }}</p>
+          <span class="link-arrow venue-card-more">
+            {{ 'common.details' | translate }}
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </span>
+        </a>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Miért mi -->
+<section class="section" aria-labelledby="why-title">
+  <div class="container why">
+    <div class="why-text">
+      <span class="eyebrow">{{ 'home.whyEyebrow' | translate }}</span>
+      <h2 id="why-title">{{ 'home.whyTitle' | translate }}</h2>
+      <p class="lead">
+        {{ 'home.whyLead' | translate }}
+      </p>
+      <ul class="why-points">
+        <li>
+          <strong>{{ 'home.whyGearTitle' | translate }}</strong> –
+          {{ 'home.whyGearText' | translate }}
+        </li>
+        <li>
+          <strong>{{ 'home.whyStaffTitle' | translate }}</strong> –
+          {{ 'home.whyStaffText' | translate }}
+        </li>
+        <li>
+          <strong>{{ 'home.whyGroupsTitle' | translate }}</strong> –
+          {{ 'home.whyGroupsText' | translate }}
+        </li>
+      </ul>
+    </div>
+    <div class="why-stats">
+      <div class="card stat">
+        <span class="stat-num">20<em>+</em></span
+        ><span class="stat-label">{{ 'home.factYears' | translate }}</span>
+      </div>
+      <div class="card stat">
+        <span class="stat-num">100k<em>+</em></span
+        ><span class="stat-label">{{ 'home.statPlayers' | translate }}</span>
+      </div>
+      <div class="card stat">
+        <span class="stat-num">7</span
+        ><span class="stat-label">{{ 'home.factVenues' | translate }}</span>
+      </div>
+      <div class="card stat">
+        <span class="stat-num">{{ groups.min }}–{{ groups.max }}</span
+        ><span class="stat-label">{{ 'home.factGroups' | translate }}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Programok -->
+<section class="section section-alt" aria-labelledby="activities-title">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">{{ 'home.activitiesEyebrow' | translate }}</span>
+      <h2 id="activities-title">{{ 'home.activitiesTitle' | translate }}</h2>
+      <p>
+        {{ 'home.activitiesText' | translate }}
+      </p>
+    </div>
+    <div class="activity-grid rail">
+      @for (activity of activities; track activity; let i = $index) {
+        <article class="card activity">
+          <span class="activity-index">0{{ i + 1 }}</span>
+          <h3>{{ 'activities.' + activity + '.title' | translate }}</h3>
+          <p>{{ 'activities.' + activity + '.text' | translate }}</p>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Vélemények -->
+<section class="section" aria-labelledby="quotes-title">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">{{ 'home.quotesEyebrow' | translate }}</span>
+      <h2 id="quotes-title">{{ 'home.quotesTitle' | translate }}</h2>
+    </div>
+    <div class="quotes rail">
+      @for (t of testimonials; track t) {
+        <figure class="card quote">
+          <blockquote class="quote-text">
+            „{{ 'testimonials.' + t + '.quote' | translate }}”
+          </blockquote>
+          <figcaption class="quote-author">
+            <span class="quote-name">{{ 'testimonials.' + t + '.name' | translate }}</span>
+            <span class="quote-role">{{ 'testimonials.' + t + '.role' | translate }}</span>
+          </figcaption>
+        </figure>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Záró felhívás -->
+<section class="section section-line cta" aria-labelledby="cta-title">
+  <div class="container cta-inner">
+    <span class="eyebrow">{{ 'common.book' | translate }}</span>
+    <h2 id="cta-title">{{ 'home.ctaTitle' | translate }}</h2>
+    <p class="lead">
+      {{ 'home.ctaLead' | translate }}
+    </p>
+    <div class="cta-actions">
+      <a routerLink="/foglalas" class="btn btn-primary btn-lg">{{
+        'common.bookSlot' | translate
+      }}</a>
+      <a routerLink="/kapcsolat" class="btn btn-secondary btn-lg">{{
+        'common.contactUs' | translate
+      }}</a>
+    </div>
+  </div>
+</section>

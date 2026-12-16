@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (JUnit, JaCoCo, PostgreSQL)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: paintball-alfoldon-backend
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      # test (H2) + postgresTest (Testcontainers, a runneren van Docker) + lefedettségi kapu
+      - run: ./gradlew check --no-daemon
+      - name: Lefedettség az összefoglalóba
+        if: always()
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import re
+          xml = open('build/reports/jacoco/test/jacocoTestReport.xml').read()
+          tail = xml[xml.rfind('</package>'):]
+          print('### Backend lefedettség\n\n| Mérték | Lefedve |\n| --- | --- |')
+          for kind in ('LINE', 'BRANCH'):
+              m, c = map(int, re.search(rf'type="{kind}" missed="(\d+)" covered="(\d+)"', tail).groups())
+              print(f'| {kind} | {c / (m + c):.1%} |')
+          PY
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: backend-coverage
+          path: |
+            paintball-alfoldon-backend/build/reports/jacoco/test/html
+            paintball-alfoldon-backend/build/reports/tests
+
+  frontend:
+    name: Frontend (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: paintball-alfoldon
+            test: test:ci
+            build: build
+          - app: paintball-alfoldon-dashboard
+            test: test:dashboard:ci
+            build: build:dashboard
+    defaults:
+      run:
+        working-directory: paintball-alfoldon
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: paintball-alfoldon/package-lock.json
+      - run: npm ci
+      - name: Formázás (Prettier)
+        if: matrix.app == 'paintball-alfoldon'
+        run: npm run format:check
+      - run: npm run ${{ matrix.test }}
+      - run: npm run ${{ matrix.build }}
+      - name: Lefedettség az összefoglalóba
+        if: always()
+        run: |
+          node -e '
+            const t = require("./coverage/${{ matrix.app }}/coverage-summary.json").total;
+            const row = k => `| ${k} | ${t[k].pct}% |`;
+            console.log(["### ${{ matrix.app }} lefedettség", "", "| Mérték | Lefedve |", "| --- | --- |",
+              ...["lines", "branches", "functions", "statements"].map(row)].join("\n"));
+          ' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: coverage-${{ matrix.app }}
+          path: paintball-alfoldon/coverage/${{ matrix.app }}

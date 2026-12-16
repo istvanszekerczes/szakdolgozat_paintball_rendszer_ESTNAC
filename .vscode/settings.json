@@ -1,0 +1,21 @@
+{
+  // Build kimenet és cache: elrejtve az explorerből, hogy a VS Code ne jelezzen rajtuk hibákat.
+  "files.exclude": {
+    "**/dist": true,
+    "**/.angular": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/.angular": true,
+    "paintball-alfoldon-backend/build": true,
+    "paintball-alfoldon-backend/bin": true
+  },
+  "files.watcherExclude": {
+    "**/node_modules/**": true,
+    "**/dist/**": true,
+    "**/.angular/**": true,
+    "paintball-alfoldon-backend/build/**": true,
+    "paintball-alfoldon-backend/bin/**": true
+  }
+}

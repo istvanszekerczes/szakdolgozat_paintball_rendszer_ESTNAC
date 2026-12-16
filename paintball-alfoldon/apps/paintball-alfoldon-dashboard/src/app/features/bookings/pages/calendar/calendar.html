@@ -1,0 +1,140 @@
+<header class="page-head">
+  <div>
+    <h1>Naptár</h1>
+    <p class="muted">
+      {{ title() }} ·
+      {{
+        loading()
+          ? 'Betöltés…'
+          : counts().accepted + ' elfogadott, ' + counts().pending + ' függő játék'
+      }}
+    </p>
+  </div>
+</header>
+
+<div class="toolbar card">
+  <div class="group">
+    <button class="btn btn-ghost" type="button" aria-label="Előző" (click)="go(-1)">‹</button>
+    <button class="btn btn-ghost" type="button" (click)="goToday()">Ma</button>
+    <button class="btn btn-ghost" type="button" aria-label="Következő" (click)="go(1)">›</button>
+  </div>
+  <div class="group" role="group" aria-label="Nézet">
+    <button
+      class="btn"
+      type="button"
+      [class.btn-primary]="view() === 'het'"
+      [class.btn-ghost]="view() !== 'het'"
+      [attr.aria-pressed]="view() === 'het'"
+      (click)="navigate('het', date())"
+    >
+      Hét
+    </button>
+    <button
+      class="btn"
+      type="button"
+      [class.btn-primary]="view() === 'nap'"
+      [class.btn-ghost]="view() !== 'nap'"
+      [attr.aria-pressed]="view() === 'nap'"
+      (click)="navigate('nap', date())"
+    >
+      Nap
+    </button>
+  </div>
+  <div class="legend muted">
+    <span><i class="ev"></i>Elfogadott</span>
+    <span><i class="ev pending"></i>Függő</span>
+    <span><i class="break-key"></i>Átállás (15 perc)</span>
+  </div>
+</div>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+<div class="content" [class.with-detail]="selectedId()">
+  <section class="card cal" [class.day-view]="view() === 'nap'" aria-label="Naptár">
+    <div class="cal-scroll">
+      <div class="cal-grid" [style.--cols]="columns().length">
+        <div class="corner"></div>
+        @for (col of columns(); track col.date) {
+          <button
+            class="col-head"
+            type="button"
+            [class.today]="col.isToday"
+            [attr.aria-label]="col.date + ' napi nézet'"
+            (click)="navigate('nap', col.date)"
+          >
+            <span class="muted">{{ col.dow }}</span>
+            <strong>{{ col.day }}</strong>
+          </button>
+        }
+
+        <div class="hours" [style.height.px]="gridHeight">
+          @for (h of hours; track h) {
+            <span class="mono muted" [style.top.px]="(h - hours[0]) * hourPx">{{ h }}:00</span>
+          }
+        </div>
+        @for (col of columns(); track col.date) {
+          <div class="day" [style.height.px]="gridHeight" [style.--hour]="hourPx + 'px'">
+            @if (col.isToday && nowTop() !== null) {
+              <div class="now" [style.top.px]="nowTop()"><span>most</span></div>
+            }
+            @for (p of col.events; track p.booking.id) {
+              <!-- A 15 perces szünet minden játék után: a pályát kitakarítják a következő csapatnak. -->
+              <div
+                class="break"
+                aria-hidden="true"
+                title="Átállás: 15 perc szünet a következő csapat előtt"
+                [style.top.px]="p.top + p.height + 2"
+                [style.height.px]="breakPx - 2"
+                [style.left.%]="p.left"
+                [style.width]="'calc(' + p.width + '% - 4px)'"
+              ></div>
+              <button
+                type="button"
+                class="ev"
+                [class.pending]="p.booking.status === 'PENDING'"
+                [class.selected]="selectedId() === p.booking.id"
+                [style.top.px]="p.top"
+                [style.height.px]="p.height"
+                [style.left.%]="p.left"
+                [style.width]="'calc(' + p.width + '% - 4px)'"
+                [attr.aria-label]="
+                  hm(p.booking.startTime) +
+                  ' ' +
+                  p.booking.venueName +
+                  ', ' +
+                  p.booking.customer.name
+                "
+                [attr.title]="
+                  hm(p.booking.startTime) +
+                  ' ' +
+                  p.booking.venueName +
+                  ', ' +
+                  p.booking.headcount +
+                  ' fő, ' +
+                  p.booking.customer.name
+                "
+                (click)="selectedId.set(p.booking.id)"
+              >
+                <span class="mono">{{ hm(p.booking.startTime) }}–{{ hm(p.booking.endTime) }}</span>
+                <strong>{{ p.booking.venueName }}</strong>
+                <span>{{ p.booking.headcount }} fő · {{ p.booking.customer.name }}</span>
+                @if (view() === 'nap') {
+                  <span class="muted">
+                    {{ p.booking.car?.plate ?? 'nincs autó' }} ·
+                    {{ p.booking.employees.length ? p.booking.employees[0].name : 'nincs dolgozó' }}
+                  </span>
+                }
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  @if (selectedId(); as sid) {
+    <app-booking-detail [bookingId]="sid" [initial]="selected()" (closed)="selectedId.set(null)" />
+  }
+</div>

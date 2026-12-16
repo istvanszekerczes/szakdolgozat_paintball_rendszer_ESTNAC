@@ -1,0 +1,12 @@
+/* Solution-style config a szerkesztőknek: minden appnak saját tsconfig.json-ja van, ami a tsconfig.base.json-t terjeszti ki. */
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./apps/paintball-alfoldon/tsconfig.json"
+    },
+    {
+      "path": "./apps/paintball-alfoldon-dashboard/tsconfig.json"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+# Az ide írt fájlokat a prettier nem formázza
+/dist
+/coverage
+.angular

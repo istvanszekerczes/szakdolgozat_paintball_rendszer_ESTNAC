@@ -1,0 +1,56 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.box {
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  h2 {
+    font-size: 16px;
+    margin: 0;
+  }
+  p {
+    margin: 0;
+  }
+}
+.ok {
+  color: var(--ok);
+}
+.hint {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.btn-primary {
+  align-self: flex-start;
+}
+.x-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+  }
+  .grow {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .past {
+    opacity: 0.6;
+  }
+}
+summary {
+  cursor: pointer;
+  padding: 8px 0;
+  font-size: 13px;
+}

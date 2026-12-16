@@ -1,0 +1,115 @@
+<div class="card wizard">
+  @if (done(); as booking) {
+    <div #doneHost>
+      <app-booking-done [booking]="booking" (again)="startOver()" />
+    </div>
+  } @else {
+    <ol class="progress" [attr.aria-label]="'booking.stepsAria' | translate">
+      @for (s of steps; track s; let i = $index) {
+        <li
+          class="progress-item"
+          [class.is-done]="i < step()"
+          [class.is-current]="i === step()"
+          [attr.aria-current]="i === step() ? 'step' : null"
+        >
+          @if (i < step()) {
+            <button type="button" class="progress-btn" (click)="goTo(i)">
+              <span class="progress-num mono" aria-hidden="true">{{ i + 1 }}</span>
+              <span class="progress-label">{{ 'booking.steps.' + s + '.label' | translate }}</span>
+            </button>
+          } @else {
+            <span class="progress-btn">
+              <span class="progress-num mono" aria-hidden="true">{{ i + 1 }}</span>
+              <span class="progress-label">{{ 'booking.steps.' + s + '.label' | translate }}</span>
+            </span>
+          }
+        </li>
+      }
+    </ol>
+
+    <h2 #stepHeading class="wizard-title" tabindex="-1">
+      <span class="eyebrow">{{
+        'booking.stepOf' | translate: { current: step() + 1, total: steps.length }
+      }}</span>
+      {{ 'booking.steps.' + steps[step()] + '.title' | translate }}
+    </h2>
+
+    <div class="wizard-body">
+      @switch (step()) {
+        @case (0) {
+          @if (venuesLoading()) {
+            <p class="wizard-hint" aria-live="polite">{{ 'booking.venuesLoading' | translate }}</p>
+          } @else if (venuesError()) {
+            <p class="field-error" role="alert">
+              {{ 'booking.venuesError' | translate }}
+              <a [href]="phoneHref">{{ phone }}</a
+              >.
+              <button type="button" class="btn btn-ghost btn-sm" (click)="reloadVenues()">
+                {{ 'common.retry' | translate }}
+              </button>
+            </p>
+          } @else {
+            <app-venue-step
+              [venues]="venues()"
+              [selected]="form.venueSlug().value()"
+              (picked)="pickVenue($event)"
+            />
+          }
+        }
+        @case (1) {
+          <app-slot-step
+            [form]="form"
+            [minDate]="minDate"
+            [maxDate]="maxDate"
+            [dateReady]="!!form.date().value() && form.date().valid()"
+            [availability]="availability() ?? undefined"
+            [loading]="availabilityLoading()"
+            [loadError]="availabilityError()"
+            [ruleError]="ruleError()"
+            (retry)="retryAvailability()"
+          />
+        }
+        @case (2) {
+          <app-group-step [form]="form" [venue]="venue()" />
+        }
+        @case (3) {
+          <app-contact-step [form]="form" />
+        }
+        @case (4) {
+          <app-summary-step [draft]="form().value()" [venue]="venue()" (edit)="goTo($event)" />
+          @if (sendFailed()) {
+            <p class="field-error" role="alert">
+              {{ 'booking.sendFailed' | translate }}
+              <a [href]="phoneHref">{{ phone }}</a
+              >.
+            </p>
+          }
+        }
+      }
+    </div>
+
+    <div class="wizard-actions">
+      @if (step() > 0) {
+        <button type="button" class="btn btn-secondary" (click)="back()" [disabled]="sending()">
+          {{ 'booking.back' | translate }}
+        </button>
+      }
+      @if (step() === 0) {
+        <p class="wizard-hint">{{ 'booking.pickVenueHint' | translate }}</p>
+      } @else if (step() < steps.length - 1) {
+        <button type="button" class="btn btn-primary" (click)="next()">
+          {{ 'booking.next' | translate }}
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="btn btn-primary btn-lg"
+          (click)="send()"
+          [disabled]="sending()"
+        >
+          {{ (sending() ? 'booking.sending' : 'booking.send') | translate }}
+        </button>
+      }
+    </div>
+  }
+</div>
