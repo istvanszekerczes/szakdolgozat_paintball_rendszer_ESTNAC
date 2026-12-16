@@ -40,7 +40,7 @@ jobs:
               m, c = map(int, re.search(rf'type="{kind}" missed="(\d+)" covered="(\d+)"', tail).groups())
               print(f'| {kind} | {c / (m + c):.1%} |')
           PY
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: backend-coverage
@@ -86,7 +86,7 @@ jobs:
             console.log(["### ${{ matrix.app }} lefedettség", "", "| Mérték | Lefedve |", "| --- | --- |",
               ...["lines", "branches", "functions", "statements"].map(row)].join("\n"));
           ' >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: coverage-${{ matrix.app }}
