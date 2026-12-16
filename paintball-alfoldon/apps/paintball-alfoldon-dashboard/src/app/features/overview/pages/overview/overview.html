@@ -1,0 +1,96 @@
+<header class="head">
+  <h1>Áttekintés</h1>
+  <p class="muted">{{ todayLabel }}</p>
+</header>
+
+@if (error()) {
+  <p class="error" role="alert">
+    {{ error() }}
+    <button class="btn btn-ghost retry" type="button" (click)="load()">Újra</button>
+  </p>
+}
+
+<section id="autok" class="card" aria-labelledby="autok-cim">
+  <div class="card-head">
+    <h2 id="autok-cim">Autók ma</h2>
+    <a class="link" routerLink="/beosztas">Beosztás →</a>
+  </div>
+  @if (schedule(); as s) {
+    <app-car-timeline [schedule]="s" />
+    @if (s.unassigned.length) {
+      <p class="unassigned small">
+        Hiányos beosztás ma:
+        @for (u of s.unassigned; track u.bookingId) {
+          <a [routerLink]="['/foglalasok', u.bookingId]">{{ hm(u.startTime) }} {{ u.venueName }}</a
+          >{{ $last ? '' : ', ' }}
+        }
+      </p>
+    }
+  } @else {
+    <p class="empty">{{ loading() ? 'Betöltés…' : 'Nem sikerült betölteni a mai beosztást.' }}</p>
+  }
+</section>
+
+<section id="riasztasok" class="card" aria-labelledby="riasztasok-cim">
+  <div class="card-head">
+    <h2 id="riasztasok-cim">Figyelmet igényel</h2>
+    <span class="muted small">Súlyosság szerint</span>
+  </div>
+  <ul class="alerts">
+    @for (a of alerts(); track $index) {
+      <li class="alert">
+        <span class="sev" [class]="a.severity === 'DANGER' ? 'sev sev-danger' : 'sev sev-warn'">{{
+          a.severity === 'DANGER' ? 'Sürgős' : 'Figyelem'
+        }}</span>
+        <div class="alert-text">
+          <strong>{{ a.title }}</strong>
+          <span class="muted">{{ a.detail }}</span>
+        </div>
+        <a class="link" [routerLink]="['/foglalasok', a.bookingId]">Foglalás →</a>
+      </li>
+    } @empty {
+      <li class="empty">{{ loading() ? 'Betöltés…' : 'Nincs teendő.' }}</li>
+    }
+  </ul>
+</section>
+
+<section id="beerkezo" class="card" aria-labelledby="beerkezo-cim">
+  <div class="card-head">
+    <h2 id="beerkezo-cim">Beérkező foglalások</h2>
+    <a class="link" routerLink="/foglalasok" [queryParams]="{ status: 'PENDING' }"
+      >Összes függő →</a
+    >
+  </div>
+  @for (b of incoming().slice(0, 6); track b.id) {
+    <article class="row">
+      <div class="grow">
+        <a class="title-link" [routerLink]="['/foglalasok', b.id]">{{ b.customer.name }}</a>
+        <span class="muted"
+          >{{ longDay(b.date) }} {{ hm(b.startTime) }} · {{ b.venueName }} ·
+          {{ b.headcount }} fő</span
+        >
+      </div>
+      <span class="muted small">{{ relative(b.createdAt) }}</span>
+      <div class="actions">
+        <button
+          class="btn btn-ghost"
+          type="button"
+          [disabled]="busyId() === b.id"
+          (click)="decide(b, 'REJECTED')"
+        >
+          Elutasítás
+        </button>
+        <button
+          class="btn btn-primary"
+          type="button"
+          [disabled]="busyId() === b.id"
+          (click)="decide(b, 'ACCEPTED')"
+        >
+          Elfogadás
+        </button>
+      </div>
+    </article>
+  } @empty {
+    <p class="empty">{{ loading() ? 'Betöltés…' : 'Nincs függő foglalás.' }}</p>
+  }
+</section>

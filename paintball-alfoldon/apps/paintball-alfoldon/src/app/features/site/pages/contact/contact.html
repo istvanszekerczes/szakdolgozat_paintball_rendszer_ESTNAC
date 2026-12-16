@@ -1,0 +1,31 @@
+<section class="page-header">
+  <div class="container">
+    <span class="eyebrow">{{ 'contact.eyebrow' | translate }}</span>
+    <h1 class="page-header-title">{{ 'contact.title' | translate }}</h1>
+    <p class="page-header-lead lead">
+      {{ 'contact.lead' | translate }}
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container channels">
+    <article class="card channel">
+      <span class="eyebrow">{{ 'phoneChannel.eyebrow' | translate }}</span>
+      <h2 class="channel-value">{{ phone }}</h2>
+      <p>{{ 'phoneChannel.hours' | translate }}</p>
+      <a [href]="phoneHref" class="btn btn-primary btn-lg btn-block">{{
+        'phoneChannel.action' | translate
+      }}</a>
+    </article>
+
+    <article class="card channel">
+      <span class="eyebrow">{{ 'emailChannel.eyebrow' | translate }}</span>
+      <h2 class="channel-value">{{ email }}</h2>
+      <p>{{ 'emailChannel.text' | translate }}</p>
+      <a [href]="emailHref" class="btn btn-secondary btn-lg btn-block">{{
+        'emailChannel.action' | translate
+      }}</a>
+    </article>
+  </div>
+</section>

@@ -1,0 +1,48 @@
+<dl class="summary">
+  <div class="summary-row">
+    <dt>{{ 'booking.summaryVenue' | translate }}</dt>
+    <dd>{{ venue()?.city }} – {{ venueName() }}</dd>
+    <button type="button" class="btn btn-ghost btn-sm" (click)="edit.emit(0)">
+      {{ 'common.edit' | translate }}
+    </button>
+  </div>
+  <div class="summary-row">
+    <dt>{{ 'booking.summaryTime' | translate }}</dt>
+    <dd>
+      {{ date() }}, <span class="mono">{{ time() }}</span>
+    </dd>
+    <button type="button" class="btn btn-ghost btn-sm" (click)="edit.emit(1)">
+      {{ 'common.edit' | translate }}
+    </button>
+  </div>
+  <div class="summary-row">
+    <dt>{{ 'booking.summaryHeadcount' | translate }}</dt>
+    <dd>{{ 'common.people' | translate: { count: draft().headcount } }}</dd>
+    <button type="button" class="btn btn-ghost btn-sm" (click)="edit.emit(2)">
+      {{ 'common.edit' | translate }}
+    </button>
+  </div>
+  @if (draft().note.trim()) {
+    <div class="summary-row">
+      <dt>{{ 'booking.summaryNote' | translate }}</dt>
+      <dd class="summary-note">{{ draft().note }}</dd>
+      <button type="button" class="btn btn-ghost btn-sm" (click)="edit.emit(2)">
+        {{ 'common.edit' | translate }}
+      </button>
+    </div>
+  }
+  <div class="summary-row">
+    <dt>{{ 'booking.summaryContact' | translate }}</dt>
+    <dd>
+      {{ draft().name }}<br />
+      <span class="muted">{{ draft().email }} · {{ draft().phone }}</span>
+    </dd>
+    <button type="button" class="btn btn-ghost btn-sm" (click)="edit.emit(3)">
+      {{ 'common.edit' | translate }}
+    </button>
+  </div>
+  <div class="summary-row">
+    <dt>{{ 'booking.summaryPayment' | translate }}</dt>
+    <dd>{{ 'booking.summaryPaymentText' | translate }}</dd>
+  </div>
+</dl>
